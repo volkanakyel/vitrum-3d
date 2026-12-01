@@ -1,17 +1,17 @@
 <script setup lang="ts">
-/** A landing section's heading: title on the left, a short note on the right, sharing a baseline. */
+/** A landing section's heading: title, then a short note, centred the way the hero is set. */
 defineProps<{ id: string; title: string; text: string }>()
 </script>
 
 <template>
-  <div class="mb-14 grid grid-cols-[minmax(0,1fr)_minmax(0,420px)] items-baseline-last gap-x-20 gap-y-5 max-desk:gap-x-12 max-tab:mb-10 max-tab:grid-cols-1">
+  <div class="mb-14 flex flex-col items-center gap-5 text-center max-tab:mb-10">
     <h2
       :id="id"
-      class="heading-section max-w-[16ch]"
+      class="heading-section max-w-[18ch]"
     >
       {{ title }}
     </h2>
-    <p class="text-lead pb-[0.2em]">
+    <p class="max-w-[46ch] text-lead text-balance">
       {{ text }}
     </p>
   </div>

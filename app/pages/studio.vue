@@ -60,8 +60,20 @@ const linkedSample = typeof route.query.sample === 'string' && route.query.sampl
  * A link that opens a sample: known from the URL before the first paint, so the empty state never
  * flashes in for the moment between page load and the loader taking over.
  */
-const opening = ref(!!linkedSample)
+/** A file dropped or chosen on the landing page rides over here; client navigation only. */
+const handoff = useState<File | null>('studio-handoff', () => null)
+const opening = ref(!!linkedSample || !!handoff.value)
 onMounted(async () => {
+  const file = handoff.value
+  if (file) {
+    handoff.value = null
+    try {
+      await studio.useFile(file)
+    } finally {
+      opening.value = false
+    }
+    return
+  }
   if (!linkedSample) return
   const finish = route.query.finish
   try {
@@ -109,7 +121,7 @@ onMounted(async () => {
               to="/"
               class="ml-1 flex items-center gap-2 text-[13px] font-semibold sm:hidden"
             >
-              <AppIcon :size="24" />
+              <BrandMark :size="22" />
               Vitrum
             </NuxtLink>
           </div>
@@ -295,34 +307,16 @@ onMounted(async () => {
               :exit="{ opacity: 0, scale: 0.985, transition: { duration: 0.2, ease: 'easeOut' } }"
               :transition="{ duration: 0.5, ease: EASE_OUT }"
             >
-              <span
-                class="absolute inset-0 bg-[radial-gradient(rgba(38,40,46,0.13)_0.9px,transparent_1px)] bg-size-[22px_22px] bg-center [mask-image:radial-gradient(ellipse_58%_54%_at_50%_46%,#000_0%,rgba(0,0,0,0.35)_45%,transparent_80%)]"
-                aria-hidden="true"
-              />
-              <span
-                class="absolute top-1/2 left-1/2 size-[640px] -translate-x-1/2 -translate-y-[62%] animate-breathe rounded-full bg-[radial-gradient(closest-side,rgba(42,114,224,0.2),rgba(42,114,224,0.06)_55%,rgba(42,114,224,0)_75%)]"
-                aria-hidden="true"
-              />
-              <span
-                class="absolute top-1/2 left-1/2 size-[260px] -translate-x-1/2 -translate-y-[112%] animate-breathe-halo rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.9),rgba(255,255,255,0)_72%)] blur-[6px]"
-                aria-hidden="true"
-              />
               <div
                 v-glass
                 class="glass pointer-events-auto relative w-[440px] max-w-[calc(100vw-3rem)] rounded-window px-8 pt-10 pb-8 text-center max-sm:px-5 max-sm:pt-7 max-sm:pb-6 [--glass-blur:22px] [--glass-drop:0_2px_24px_rgba(3,7,18,.04),0_28px_56px_-32px_rgba(3,7,18,.3)] [--glass-tint:rgba(255,255,255,.52)]"
               >
-                <span class="tile relative mx-auto mb-7 flex size-[88px] max-sm:hidden items-center justify-center overflow-hidden rounded-[26px] shadow-[inset_0_1px_0_#ffffff,inset_0_-1px_0_rgba(38,40,46,0.05),inset_0_0_0_1px_rgba(255,255,255,0.6),0_0_0_1px_var(--hairline),0_20px_36px_-22px_rgba(3,7,18,0.4)]">
-                  <span
-                    class="absolute inset-0 animate-sweep rounded-[inherit] bg-[linear-gradient(115deg,transparent_30%,rgba(255,255,255,0)_42%,rgba(255,255,255,0.9)_50%,rgba(255,255,255,0)_58%,transparent_70%)] [transform:translateX(-120%)]"
-                    aria-hidden="true"
-                  />
-                  <BrandMark
-                    :size="44"
-                    class="relative text-ink opacity-90 [filter:drop-shadow(0_1px_0_rgba(255,255,255,0.95))_drop-shadow(0_-0.5px_0_rgba(38,40,46,0.14))]"
-                  />
-                </span>
+                <BrandMark
+                  :size="44"
+                  class="mx-auto mb-6 text-ink max-sm:hidden"
+                />
                 <h1 class="font-display mb-2.5 text-[26px] leading-[1.08] text-balance text-foreground max-sm:text-[24px]">
-                  Turn an icon into solid glass
+                  Custom 3D icons from any logo
                 </h1>
                 <p class="mx-auto mb-7 max-w-[34ch] text-[13px] leading-relaxed text-ink-2">
                   <span class="pointer-coarse:hidden">Drop or paste a logo, icon or wordmark.</span>

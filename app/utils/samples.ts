@@ -168,30 +168,17 @@ export const HERO_STORY = 'github'
 /** The hero's opening finish: the smoked Liquid glass, dark enough to hold its edge on the light table. */
 export const HERO_FINISH = 'liquid-smoke'
 /**
- * Where the hero's objects sit, in screen space, so they frame the copy on any screen: x and y are
- * fractions of the half-width and half-height from the centre (up is +), size is px on a
- * 1440 × 900 screen. Wide screens hold the copy between them. Narrow ones gather the marks in the
- * band between the copy and the finish bar: there y is 0 at the band's top and 1 at its bottom
- * (`null` leaves one out). `story` is the centre object whose finish the page switches.
+ * The hero's objects. One: the mark whose finish the page switches (`story`), standing under the
+ * copy. Size is px at full scale; `showcase.ts` (`layoutHero`) fits it to the room it has.
  */
 export interface HeroSpot {
   id: string
   preset?: string
   size: number
   z: number
-  wide: readonly [number, number]
-  narrow: readonly [number, number] | null
 }
-// One arc under and around the copy, mirrored left to right: an outer pair at headline height, an
-// inner pair at the buttons, the switchable GitHub mark at the bottom centre. Each pair shares a
-// size and depth; rose gold and black alternate across the diagonal so neither side reads heavier,
-// and both keep a clean edge against the light table.
 export const HERO_SPOTS: readonly HeroSpot[] = [
-  { id: 'story', size: 160, z: 24, wide: [0, -0.56], narrow: [0, 0.6] },
-  { id: 'figma', preset: 'rosegold', size: 100, z: 0, wide: [-0.68, 0.2], narrow: [-0.64, 0.22] },
-  { id: 'framer', preset: 'black', size: 100, z: 0, wide: [0.68, 0.2], narrow: [0.64, 0.22] },
-  { id: 'apple', preset: 'black', size: 112, z: 10, wide: [-0.5, -0.38], narrow: [-0.66, 0.88] },
-  { id: 'spotify', preset: 'rosegold', size: 112, z: 10, wide: [0.5, -0.38], narrow: [0.66, 0.88] },
+  { id: 'story', size: 160, z: 24 },
 ]
 
 /** Brand marks. Their fine details (tails, stripes, bars) need a small bevel to survive. */

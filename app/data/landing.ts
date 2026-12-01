@@ -25,9 +25,9 @@ export interface LandingFaq {
 /** Rendered in the studio at its default size, angle view. Images live in `public/images`. */
 export const LANDING_EXAMPLES: LandingExample[] = [
   { id: 'github', name: 'GitHub', finish: 'Polished chrome', preset: 'chrome', image: 'set/github-chrome' },
-  { id: 'figma', name: 'Figma', finish: 'Ceramic', preset: 'ceramic', image: 'set/figma-ceramic' },
+  { id: 'figma', name: 'Figma', finish: 'Rose gold', preset: 'rosegold', image: 'set/figma-rosegold' },
   { id: 'spotify', name: 'Spotify', finish: 'Titanium', preset: 'titanium', image: 'set/spotify-titanium' },
-  { id: 'discord', name: 'Discord', finish: 'Milk glass', preset: 'milk', image: 'set/discord-milk' },
+  { id: 'discord', name: 'Discord', finish: 'Champagne', preset: 'champagne', image: 'set/discord-champagne' },
   { id: 'apple', name: 'Apple', finish: 'Brushed aluminium', preset: 'silver', image: 'set/apple-silver' },
   { id: 'linear', name: 'Linear', finish: 'Obsidian glass', preset: 'obsidian', image: 'set/linear-obsidian' },
 ]

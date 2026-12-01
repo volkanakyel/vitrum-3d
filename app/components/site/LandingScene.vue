@@ -117,7 +117,7 @@ onBeforeUnmount(() => {
   >
     <canvas
       ref="canvas"
-      class="absolute inset-0 block size-full object-cover opacity-0 transition-opacity duration-300 ease-[ease] motion-reduce:transition-none"
+      class="absolute inset-0 block size-full object-cover opacity-0 transition-opacity duration-700 ease-out motion-reduce:transition-none"
       :class="{ 'opacity-100': shown }"
       aria-hidden="true"
     />

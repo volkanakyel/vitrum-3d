@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'motion-v'
 const links = [
   { id: 'features', label: 'Features' },
   { id: 'examples', label: 'Examples' },
+  { id: 'export', label: 'Exports' },
   { id: 'questions', label: 'Questions' },
 ]
 const scrolled = ref(false)
@@ -94,8 +95,8 @@ const focus = 'focus-ring [--ring-offset:4px]'
         aria-label="Vitrum home"
         @click="closeMenu"
       >
-        <AppIcon
-          :size="30"
+        <BrandMark
+          :size="26"
           class="transition-[rotate] duration-500 ease-spring group-hover/brand:-rotate-8 motion-reduce:transition-none"
         />
         <span class="text-[16px] font-semibold tracking-[-.03em] max-3xs:text-[15px]">Vitrum</span>
@@ -131,9 +132,7 @@ const focus = 'focus-ring [--ring-offset:4px]'
         <SiteButton
           to="/studio"
           size="md"
-          icon="arrow-up-right"
-          tile
-          class="max-3xs:gap-[9px] max-3xs:pl-3 max-3xs:text-[14px]"
+          class="pr-4 max-3xs:px-3 max-3xs:text-[14px]"
         >
           Open studio
         </SiteButton>

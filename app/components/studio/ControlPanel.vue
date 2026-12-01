@@ -112,7 +112,7 @@ watch(tab, () => {
             class="flex items-center gap-2.5 rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/35"
             aria-label="Vitrum home"
           >
-            <AppIcon :size="28" />
+            <BrandMark :size="24" />
             <span class="flex items-baseline gap-2">
               <span class="text-[14px] font-semibold tracking-[-0.02em] text-foreground">Vitrum</span>
               <span class="text-[12.5px] text-ink-3 tabular-nums">v0.2</span>

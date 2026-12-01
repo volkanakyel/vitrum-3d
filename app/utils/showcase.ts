@@ -30,14 +30,15 @@ interface Placed {
   landing: number
   /** Eased pointer tilt (x about the horizontal axis, y about the vertical). */
   look: THREE.Vector2
-  /** Hero entrance: where the mark grows out from, on the edge of the copy (world units). */
+  /** Hero entrance: where the mark settles from, a little below and behind its spot (world units). */
   from?: THREE.Vector3
+  /** Hero: the mark's resting size on the current layout (1 = as built). */
+  scale?: number
 }
 
 /**
  * CSS-style cubic-bezier easing (x is time, y is progress), solved by Newton steps. The hero's
- * entrance uses a soft start and a long glide, so a mark swells out of the copy instead of being
- * thrown from it.
+ * entrance uses a soft start and a long glide, so a mark settles into its spot instead of popping.
  */
 function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
   const ax = 3 * x1 - 3 * x2 + 1, bx = 3 * x2 - 6 * x1, cx = 3 * x1
@@ -515,31 +516,17 @@ export class Showcase {
   }
 
   /**
-   * Hero entrance. Each mark grows out of the edge of the copy nearest its spot (beside the
-   * headline on wide screens, under the actions on a phone), so none ever passes beneath the
-   * letters: the second line is translucent ink and a mark behind it reads as flicker. Nearest
-   * marks go first; mirrored pairs share a beat. Negative landing is the delay.
+   * Hero entrance. Every mark is already in its place when the canvas fades in, a touch small,
+   * low and far; it then settles forward into its spot. Nothing travels across the screen. The
+   * centre mark leads and the others follow by distance from it. Negative landing is the delay.
    */
   private stageEntrance() {
-    const c = this.heroCopy
-    if (!c) return
-    const w = this.canvas.clientWidth || 1, h = this.canvas.clientHeight || 1, u = this.heroU
-    const dist = new Map<Placed, number>()
-    for (const o of this.placed) {
-      // Home in canvas px, then the nearest point of the copy's box to it.
-      const hx = o.home.x * u + w / 2, hy = h / 2 - o.home.y * u
-      const sx = Math.min(c.right, Math.max(c.left, hx)), sy = Math.min(c.bottom, Math.max(c.top, hy))
-      o.from = new THREE.Vector3((sx - w / 2) / u, (h / 2 - sy) / u, o.home.z - 160)
-      dist.set(o, Math.hypot(hx - sx, hy - sy))
-    }
-    const ranked = [...this.placed].sort((a, b) => dist.get(a)! - dist.get(b)!)
-    let beat = -1, last = -Infinity
-    for (const o of ranked) {
-      const d = dist.get(o)!
-      if (d - last > 24) beat++
-      last = d
-      o.landing = -beat * 0.05
-    }
+    const story = this.placed.find(o => o.id === 'story')
+    const ranked = [...this.placed].sort((a, b) => a.home.distanceTo(story?.home ?? a.home) - b.home.distanceTo(story?.home ?? b.home))
+    ranked.forEach((o, i) => {
+      o.from = new THREE.Vector3(o.home.x, o.home.y - 22, o.home.z - 90)
+      o.landing = -Math.min(i, 2) * 0.07
+    })
   }
 
   /** Pointer in canvas CSS px; `inside` false once it leaves the canvas. Objects turn toward it. */
@@ -580,30 +567,22 @@ export class Showcase {
   }
 
   /**
-   * Hero: one world unit is one CSS px (times `u`, which grows and shrinks the set with the
-   * screen), so each object's spot is a fraction of the canvas and its size stays in proportion.
-   * The camera backs off as the canvas grows instead of the objects spreading apart in depth.
+   * Hero: one world unit is one CSS px. The mark stands in the room between the copy and the
+   * finish bar, centred, and is sized to that room: large on a tall screen, small on a short one.
    */
   private layoutHero() {
-    const w = this.canvas.clientWidth || 1, h = this.canvas.clientHeight || 1
-    const narrow = w / h < 1.15
-    const u = narrow ? Math.min(1, Math.max(0.55, w / 600)) : Math.min(1.3, Math.max(0.7, Math.min(w / 1440, h / 900)))
+    const h = this.canvas.clientHeight || 1
     const halfFov = Math.tan((this.camera.fov * Math.PI) / 360)
-    this.camera.position.set(0, 0, h / 2 / halfFov / u)
+    this.camera.position.set(0, 0, h / 2 / halfFov)
     this.camera.lookAt(0, 0, 0)
-    this.heroU = u
-    const hw = w / 2 / u, hh = h / 2 / u
-    // Narrow: the band between the copy and the finish bar, in canvas px.
-    const top = this.heroClear + 24, bottom = h - 104
+    this.heroU = 1
+    const top = this.heroClear + 16, bottom = h - 92
+    const room = Math.max(0, bottom - top)
     for (const o of this.placed) {
       const spot = HERO_SPOTS.find(s => s.id === o.id)
       if (!spot) continue
-      // A short band keeps only the marks nearest the copy; the corner ones would crowd it.
-      const at = narrow ? (spot.narrow && (spot.narrow[1] < 0.8 || bottom - top >= 200) ? spot.narrow : null) : spot.wide
-      o.group.visible = !!at
-      if (!at) continue
-      const y = narrow ? (h / 2 - (top + at[1] * Math.max(0, bottom - top))) / u : at[1] * hh
-      o.home.set(at[0] * hw, y, spot.z)
+      o.scale = Math.min(1.25, Math.max(0.5, room / (spot.size * 1.3)))
+      o.home.set(0, h / 2 - (top + room / 2), spot.z)
       o.group.position.x = o.home.x
       o.group.position.z = o.home.z
     }
@@ -630,14 +609,13 @@ export class Showcase {
 
     for (const o of this.placed) {
       const g = o.group
-      // The hero's marks swell out of the copy (0.95 s each); the other layouts rise.
+      // The hero's marks settle into place (1.1 s each); the other layouts rise.
       const from = layout === 'hero' ? o.from : undefined
-      const landing = o.landing = still ? 1 : Math.min(1, o.landing + dt * (from ? 1 / 0.95 : 1.7))
+      const landing = o.landing = still ? 1 : Math.min(1, o.landing + dt * (from ? 1 / 1.1 : 1.7))
       const l = Math.max(0, landing)
       const e = 1 - Math.pow(1 - l, 3)
       const q = SWELL(l)
-      // Size leads place a little, so a mark is never a speck travelling out on its own.
-      g.scale.setScalar(from ? Math.max(0.0001, SWELL(Math.min(1, l * 1.3))) : 0.92 + 0.08 * e)
+      g.scale.setScalar((from ? 0.9 + 0.1 * q : 0.92 + 0.08 * e) * (o.scale ?? 1))
 
       // Where the cursor is relative to this object, on screen. The object turns to face it:
       // fully when the cursor is on or near it, fading out with distance, off when it leaves.
@@ -660,8 +638,7 @@ export class Showcase {
       if (layout === 'hero' || layout === 'specimen') {
         const bob = Math.sin(t * 0.65 + (layout === 'hero' ? Math.abs(o.home.x) * 0.004 : o.phase)) * 4
         if (from) {
-          // One curve drives place, depth and size together, so the mark reads as a single
-          // shape swelling into position rather than a small object flying across.
+          // One curve drives place, depth and size together.
           g.position.x = from.x + (o.home.x - from.x) * q
           g.position.y = from.y + (o.home.y - from.y) * q + bob * q
           g.position.z = from.z + (o.home.z - from.z) * q
@@ -675,9 +652,9 @@ export class Showcase {
           const side = Math.sign(Math.round(o.home.x))
           const sway = Math.sin(t * 0.32 + (side < 0 ? 0 : Math.PI)) * 0.1 * (1 - gain * 0.6)
           // A soft turn into place on the way out, on the same curve: no snap at the end.
-          const turn = from ? (1 - q) * (side || 1) * 0.6 : 0
+          const turn = from ? (1 - q) * (side || 1) * 0.22 : 0
           g.rotation.y = (side ? -side * 0.34 : -0.3) + sway + look.y * 0.35 + turn
-          g.rotation.x = Math.sin(t * 0.3) * 0.04 + look.x * 0.35 + 0.16 - (from ? (1 - q) * 0.2 : 0)
+          g.rotation.x = Math.sin(t * 0.3) * 0.04 + look.x * 0.35 + 0.16 - (from ? (1 - q) * 0.08 : 0)
           g.rotation.z = 0
         } else {
           g.rotation.y = Math.sin(t * 0.32 + o.phase) * 0.16 * (1 - gain * 0.6) + look.y * 0.35 + (o.id === 'chat' ? 0.35 : -0.38)

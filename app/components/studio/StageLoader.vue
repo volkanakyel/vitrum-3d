@@ -95,9 +95,9 @@ const stateOf = (i: number) => (i < stepIndex.value ? 'past' : i === stepIndex.v
 </template>
 
 <style scoped>
-/* A soft band of azure light with a crisp leading edge, sweeping down and fading at the ends. */
+/* A soft band of light with a crisp leading edge, sweeping down and fading at the ends. */
 .loader-scan {
-  background: linear-gradient(to bottom, rgba(42, 114, 224, 0) 0%, rgba(42, 114, 224, 0.1) 92%, rgba(42, 114, 224, 0.55) 99%, rgba(42, 114, 224, 0) 100%);
+  background: linear-gradient(to bottom, rgba(38, 40, 46, 0) 0%, rgba(38, 40, 46, 0.1) 92%, rgba(38, 40, 46, 0.55) 99%, rgba(38, 40, 46, 0) 100%);
   animation: loader-scan 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   will-change: transform, opacity;
 }
